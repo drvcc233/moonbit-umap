@@ -1,0 +1,343 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "drvcc233/umap"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn build_rp_forest(Matrix, Int32, Int32, DistanceMetric, seed? : UInt64) -> Array[Array[Array[Int32]]] raise ManifoldError
+
+pub fn categorical_simplicial_set_intersection(SparseGraph, Array[Int32], target_weight? : Double, unknown_label? : Int32) -> SparseGraph raise ManifoldError
+
+pub fn cdist(Matrix, Matrix, DistanceMetric) -> Matrix raise ManifoldError
+
+pub fn compute_knn(Matrix, Int32, DistanceMetric, include_self? : Bool, seed? : UInt64, exact_threshold? : Int32) -> KnnResult raise ManifoldError
+
+pub fn compute_membership_strengths(KnnResult, Array[Double], Array[Double]) -> SparseGraph raise ManifoldError
+
+pub fn continuity(Matrix, Matrix, n_neighbors? : Int32, metric? : DistanceMetric) -> Double raise ManifoldError
+
+pub fn evaluate_embedding(Matrix, Matrix, algorithm? : String, n_neighbors? : Int32, metric? : DistanceMetric, labels? : Array[Int32]?, kl_divergence? : Double?) -> EmbeddingReport raise ManifoldError
+
+pub fn export_embedding_svg(Matrix, labels? : Array[Int32]?, title? : String, width? : Int32, height? : Int32, point_radius? : Double) -> String raise ManifoldError
+
+pub fn find_ab_params(Double, Double) -> (Double, Double) raise ManifoldError
+
+pub fn format_csv(Matrix, header? : Array[String]?) -> String raise ManifoldError
+
+pub fn format_error(ManifoldError) -> String
+
+pub fn fuzzy_simplicial_set(KnnResult, local_connectivity? : Double, set_op_mix_ratio? : Double, bandwidth? : Double) -> (SparseGraph, Array[Double], Array[Double]) raise ManifoldError
+
+pub fn jacobi_eigen_symmetric(Matrix, max_sweeps? : Int32, tol? : Double) -> (Array[Double], Matrix) raise ManifoldError
+
+pub fn knn_agreement(KnnResult, KnnResult) -> Double raise ManifoldError
+
+pub fn knn_exact(Matrix, Int32, DistanceMetric, include_self? : Bool) -> KnnResult raise ManifoldError
+
+pub fn knn_exact_query(Matrix, Matrix, Int32, DistanceMetric) -> KnnResult raise ManifoldError
+
+pub fn knn_nndescent(Matrix, Int32, DistanceMetric, include_self? : Bool, n_trees? : Int32, max_iters? : Int32, delta? : Double, max_candidates? : Int32, seed? : UInt64) -> KnnResult raise ManifoldError
+
+pub fn knn_recall(Matrix, Matrix, k? : Int32, metric? : DistanceMetric) -> Double raise ManifoldError
+
+pub fn library_version() -> String
+
+pub fn make_blobs(Int32, n_features? : Int32, centers? : Int32, cluster_std? : Double, center_box? : Double, seed? : UInt64) -> LabeledDataset raise ManifoldError
+
+pub fn make_circles(Int32, noise? : Double, factor? : Double, seed? : UInt64) -> LabeledDataset raise ManifoldError
+
+pub fn make_epochs_per_sample(Array[Double], Int32) -> Array[Double]
+
+pub fn make_moons(Int32, noise? : Double, seed? : UInt64) -> LabeledDataset raise ManifoldError
+
+pub fn make_s_curve(Int32, noise? : Double, seed? : UInt64) -> LabeledDataset raise ManifoldError
+
+pub fn make_swiss_roll(Int32, noise? : Double, seed? : UInt64) -> LabeledDataset raise ManifoldError
+
+pub fn make_tsne_config(n_components? : Int32, perplexity? : Double, learning_rate? : Double, n_iter? : Int32, early_exaggeration? : Double, early_exaggeration_iter? : Int32, theta? : Double, use_barnes_hut? : Bool, metric? : DistanceMetric, init? : InitMethod, seed? : UInt64) -> TsneConfig
+
+pub fn make_umap_config(n_components? : Int32, n_neighbors? : Int32, min_dist? : Double, spread? : Double, metric? : DistanceMetric, n_epochs? : Int32, learning_rate? : Double, negative_sample_rate? : Int32, repulsion_strength? : Double, local_connectivity? : Double, set_op_mix_ratio? : Double, init? : InitMethod, seed? : UInt64) -> UmapConfig
+
+pub fn pairwise_distances(Matrix, DistanceMetric) -> Matrix raise ManifoldError
+
+pub fn parse_csv(String, has_header? : Bool) -> Matrix raise ManifoldError
+
+pub fn parse_labels_csv(String, has_header? : Bool) -> Array[Int32] raise ManifoldError
+
+pub fn parse_npy_2d(Bytes) -> Matrix raise ManifoldError
+
+pub fn pca_fit(Matrix, Int32) -> PcaModel raise ManifoldError
+
+pub fn pca_fit_transform(Matrix, Int32) -> (Matrix, PcaModel) raise ManifoldError
+
+pub fn pca_transform(PcaModel, Matrix) -> Matrix raise ManifoldError
+
+pub fn random_init(Int32, Int32, scale? : Double, seed? : UInt64) -> Matrix raise ManifoldError
+
+pub fn report_to_json(EmbeddingReport) -> String
+
+pub fn reset_local_connectivity(SparseGraph) -> SparseGraph
+
+pub fn row_distance(Matrix, Int32, Matrix, Int32, DistanceMetric) -> Double raise ManifoldError
+
+pub fn serialize_npy_2d(Matrix, fortran_order? : Bool) -> Bytes raise ManifoldError
+
+pub fn silhouette_score(Matrix, Array[Int32], metric? : DistanceMetric) -> Double raise ManifoldError
+
+pub fn smooth_knn_dist(KnnResult, local_connectivity? : Double, bandwidth? : Double, n_iter? : Int32, skip_self? : Bool) -> (Array[Double], Array[Double]) raise ManifoldError
+
+pub fn spectral_layout(SparseGraph, Int32, fallback_data? : Matrix?, seed? : UInt64) -> Matrix raise ManifoldError
+
+pub fn supported_metrics() -> Array[String]
+
+pub fn trustworthiness(Matrix, Matrix, n_neighbors? : Int32, metric? : DistanceMetric) -> Double raise ManifoldError
+
+pub fn tsne_fit_transform(Matrix, config? : TsneConfig) -> (Matrix, TsneModel) raise ManifoldError
+
+pub fn tsne_joint_probabilities(Matrix, Double, DistanceMetric, use_sparse_knn? : Bool, seed? : UInt64) -> SparseGraph raise ManifoldError
+
+pub fn tsne_reduce(Matrix, n_components? : Int32, perplexity? : Double, n_iter? : Int32, use_barnes_hut? : Bool, theta? : Double, metric? : DistanceMetric, seed? : UInt64) -> (Matrix, TsneModel) raise ManifoldError
+
+pub fn umap_fit_supervised(Matrix, Array[Int32], config? : UmapConfig, target_weight? : Double, unknown_label? : Int32) -> (Matrix, UmapModel) raise ManifoldError
+
+pub fn umap_fit_transform(Matrix, config? : UmapConfig) -> (Matrix, UmapModel) raise ManifoldError
+
+pub fn umap_reduce(Matrix, n_components? : Int32, n_neighbors? : Int32, min_dist? : Double, spread? : Double, metric? : DistanceMetric, n_epochs? : Int32, seed? : UInt64) -> (Matrix, UmapModel) raise ManifoldError
+
+pub fn umap_transform(UmapModel, Matrix) -> Matrix raise ManifoldError
+
+pub fn validate_metric(DistanceMetric) -> Unit raise ManifoldError
+
+pub fn vector_distance(Array[Double], Array[Double], DistanceMetric) -> Double raise ManifoldError
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror ManifoldError {
+  InvalidShape(String)
+  InvalidParameter(String)
+  ConvergenceError(String)
+  IoError(String)
+  UnsupportedFormat(String)
+}
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum DistanceMetric {
+  Euclidean
+  SqEuclidean
+  Manhattan
+  Chebyshev
+  Cosine
+  Correlation
+  Minkowski(Double)
+  Canberra
+  BrayCurtis
+  Hamming
+  Jaccard
+}
+pub fn DistanceMetric::name(Self) -> String
+pub fn DistanceMetric::parse(String, p? : Double) -> Self raise ManifoldError
+
+#derive(Eq, @debug.Debug)
+pub(all) struct EmbeddingReport {
+  algorithm : String
+  n_samples : Int32
+  input_dim : Int32
+  embed_dim : Int32
+  n_neighbors : Int32
+  trustworthiness : Double
+  continuity : Double
+  knn_recall : Double
+  silhouette : Double?
+  kl_divergence : Double?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum InitMethod {
+  Spectral
+  Pca
+  Random
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct KnnResult {
+  n_samples : Int32
+  k : Int32
+  indices : Array[Int32]
+  distances : Array[Double]
+}
+pub fn KnnResult::neighbor_dist(Self, Int32, Int32) -> Double
+pub fn KnnResult::neighbor_index(Self, Int32, Int32) -> Int32
+pub fn KnnResult::new(Int32, Int32, Array[Int32], Array[Double]) -> Self raise ManifoldError
+pub fn KnnResult::row_dists(Self, Int32) -> Array[Double]
+pub fn KnnResult::row_indices(Self, Int32) -> Array[Int32]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct LabeledDataset {
+  data : Matrix
+  labels : Array[Int32]
+  t_param : Array[Double]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Matrix {
+  rows : Int32
+  cols : Int32
+  data : Array[Double]
+}
+pub fn Matrix::add_at(Self, Int32, Int32, Double) -> Unit
+pub fn Matrix::approx_equal(Self, Self, Double) -> Bool
+pub fn Matrix::centered(Self) -> (Self, Array[Double])
+pub fn Matrix::clone(Self) -> Self
+pub fn Matrix::column_means(Self) -> Array[Double]
+pub fn Matrix::filled(Int32, Int32, Double) -> Self raise ManifoldError
+pub fn Matrix::from_flat(Int32, Int32, Array[Double]) -> Self raise ManifoldError
+pub fn Matrix::from_rows(Array[Array[Double]]) -> Self raise ManifoldError
+pub fn Matrix::get(Self, Int32, Int32) -> Double
+pub fn Matrix::new(Int32, Int32, Array[Double]) -> Self raise ManifoldError
+pub fn Matrix::row(Self, Int32) -> Array[Double]
+pub fn Matrix::set(Self, Int32, Int32, Double) -> Unit
+pub fn Matrix::slice_rows(Self, Array[Int32]) -> Self raise ManifoldError
+pub fn Matrix::to_rows(Self) -> Array[Array[Double]]
+pub fn Matrix::transpose(Self) -> Self
+pub fn Matrix::validate_finite(Self) -> Unit raise ManifoldError
+pub fn Matrix::zeros(Int32, Int32) -> Self raise ManifoldError
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PcaModel {
+  n_components : Int32
+  n_features : Int32
+  mean : Array[Double]
+  components : Matrix
+  explained_variance : Array[Double]
+  explained_variance_ratio : Array[Double]
+  total_variance : Double
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct QuadNode {
+  cx : Double
+  cy : Double
+  half_width : Double
+  mut mass : Double
+  mut com_x : Double
+  mut com_y : Double
+  mut is_leaf : Bool
+  mut point_idx : Int32
+  mut nw : Int32
+  mut ne : Int32
+  mut sw : Int32
+  mut se : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct QuadTree {
+  nodes : Array[QuadNode]
+}
+pub fn QuadTree::build(Matrix) -> Self raise ManifoldError
+pub fn QuadTree::compute_repulsive_forces(Self, Matrix, Double) -> (Array[Double], Double) raise ManifoldError
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SparseGraph {
+  n_rows : Int32
+  n_cols : Int32
+  indptr : Array[Int32]
+  indices : Array[Int32]
+  data : Array[Double]
+}
+pub fn SparseGraph::empty(Int32, Int32) -> Self raise ManifoldError
+pub fn SparseGraph::from_coo(Int32, Int32, Array[Int32], Array[Int32], Array[Double], sum_duplicates? : Bool, drop_zeros? : Bool) -> Self raise ManifoldError
+pub fn SparseGraph::from_csr(Int32, Int32, Array[Int32], Array[Int32], Array[Double]) -> Self raise ManifoldError
+pub fn SparseGraph::get(Self, Int32, Int32) -> Double
+pub fn SparseGraph::nnz(Self) -> Int32
+pub fn SparseGraph::normalize_total(Self) -> Self
+pub fn SparseGraph::row_neighbors(Self, Int32) -> Array[(Int32, Double)]
+pub fn SparseGraph::row_sums(Self) -> Array[Double]
+pub fn SparseGraph::scale(Self, Double) -> Self
+pub fn SparseGraph::symmetrize_average(Self) -> Self raise ManifoldError
+pub fn SparseGraph::symmetrize_fuzzy_union(Self, set_op_mix_ratio? : Double) -> Self raise ManifoldError
+pub fn SparseGraph::to_dense(Self) -> Matrix
+pub fn SparseGraph::transpose(Self) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TsneConfig {
+  n_components : Int32
+  perplexity : Double
+  learning_rate : Double
+  n_iter : Int32
+  early_exaggeration : Double
+  early_exaggeration_iter : Int32
+  theta : Double
+  use_barnes_hut : Bool
+  metric : DistanceMetric
+  init : InitMethod
+  seed : UInt64
+  min_grad_norm : Double
+}
+pub fn TsneConfig::default() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TsneModel {
+  config : TsneConfig
+  embedding : Matrix
+  kl_divergence : Double
+  n_iter_run : Int32
+  p_graph : SparseGraph
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct UmapConfig {
+  n_components : Int32
+  n_neighbors : Int32
+  min_dist : Double
+  spread : Double
+  metric : DistanceMetric
+  n_epochs : Int32
+  learning_rate : Double
+  negative_sample_rate : Int32
+  repulsion_strength : Double
+  local_connectivity : Double
+  set_op_mix_ratio : Double
+  init : InitMethod
+  a : Double?
+  b : Double?
+  seed : UInt64
+  exact_knn_threshold : Int32
+}
+pub fn UmapConfig::default() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct UmapModel {
+  config : UmapConfig
+  a : Double
+  b : Double
+  train_data : Matrix
+  embedding : Matrix
+  graph : SparseGraph
+  sigmas : Array[Double]
+  rhos : Array[Double]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Xoshiro256ss {
+  mut s0 : UInt64
+  mut s1 : UInt64
+  mut s2 : UInt64
+  mut s3 : UInt64
+  mut has_spare : Bool
+  mut spare : Double
+}
+pub fn Xoshiro256ss::from_seed(UInt64) -> Self
+pub fn Xoshiro256ss::next_f64(Self) -> Double
+pub fn Xoshiro256ss::next_int(Self, Int32) -> Int32
+pub fn Xoshiro256ss::next_normal(Self) -> Double
+pub fn Xoshiro256ss::next_range(Self, Double, Double) -> Double
+pub fn Xoshiro256ss::next_u64(Self) -> UInt64
+pub fn Xoshiro256ss::sample_distinct(Self, Int32, Int32) -> Array[Int32]
+pub fn Xoshiro256ss::shuffle_ints(Self, Array[Int32]) -> Unit
+
+// Type aliases
+
+// Traits
