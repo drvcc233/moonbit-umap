@@ -1,0 +1,18 @@
+moonbit-umap (drvcc233/umap)
+Copyright (c) 2026 drvcc233
+
+This project is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Upstream Attribution:
+This library is an independent pure-MoonBit manifold learning and nonlinear
+dimensionality reduction implementation referencing the algorithms and design of:
+
+1. lmcinnes/umap (https://github.com/lmcinnes/umap)
+   Licensed under the BSD-3-Clause License:
+   Copyright (c) 2017, Leland McInnes.
+   SPDX-License-Identifier: BSD-3-Clause
+
+2. scikit-learn manifold & t-SNE (https://github.com/scikit-learn/scikit-learn)
+   Licensed under the BSD-3-Clause License:
+   Copyright (c) 2007-2026 The scikit-learn developers.
+   SPDX-License-Identifier: BSD-3-Clause
