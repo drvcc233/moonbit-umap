@@ -1,1 +1,8 @@
+import {
+  "drvcc233/umap",
+  "moonbitlang/core/env",
+  "moonbitlang/core/string",
+  "moonbitlang/x/fs",
+}
+
 pkgtype(kind: "executable")
