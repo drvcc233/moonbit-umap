@@ -9,7 +9,7 @@ fn print_usage() -> Unit {
     "  umap eval --in <x.npy|csv> --emb <emb.npy|csv> [--labels <lbl.csv>] [--report <rep.json>]",
   )
   println(
-    "  umap demo [--dataset swiss_roll|s_curve|blobs|circles|moons] [--n-samples N] [--out <emb.csv>] [--svg <plot.svg>] [--report <rep.json>]",
+    "  umap demo [--dataset swiss_roll|s_curve|blobs|circles|moons] [--n-samples N] [--out <emb.csv>] [--svg <plot.svg>] [--html <explorer.html>] [--report <rep.json>]",
   )
   println("  umap benchmark")
   println("  umap ab-params [--spread F] [--min-dist F]")
@@ -21,7 +21,7 @@ fn print_usage() -> Unit {
   )
   println("Options:")
   println(
-    "  --in PATH --out PATH --labels PATH --svg PATH --report PATH --query PATH --query-out PATH",
+    "  --in PATH --out PATH --labels PATH --svg PATH --html PATH --report PATH --query PATH --query-out PATH",
   )
   println(
     "  --n-components K --n-neighbors K --min-dist F --spread F --metric NAME --minkowski-p P",
@@ -122,6 +122,7 @@ struct CliOpts {
   mut emb_path : String
   mut labels_path : String
   mut svg_path : String
+  mut html_path : String
   mut report_path : String
   mut query_path : String
   mut query_out_path : String
@@ -154,6 +155,7 @@ fn default_cli_opts() -> CliOpts {
     emb_path: "",
     labels_path: "",
     svg_path: "",
+    html_path: "",
     report_path: "",
     query_path: "",
     query_out_path: "",
@@ -212,6 +214,8 @@ fn parse_cli_opts(args : Array[String], start : Int32) -> CliOpts raise {
         opts.labels_path = val
       } else if flag == "--svg" {
         opts.svg_path = val
+      } else if flag == "--html" {
+        opts.html_path = val
       } else if flag == "--report" {
         opts.report_path = val
       } else if flag == "--query" {
@@ -302,6 +306,17 @@ fn write_outputs_and_report(
   let json = @umap.report_to_json(rep)
   if !opts.report_path.is_empty() {
     @fs.write_string_to_file(opts.report_path, json)
+  }
+  if !opts.html_path.is_empty() {
+    let html = @umap.export_embedding_html(
+      emb,
+      labels~,
+      report=Some(rep),
+      title=opts.title,
+    ) catch {
+      e => fail(@umap.format_error(e))
+    }
+    @fs.write_string_to_file(opts.html_path, html)
   }
   println(
     "[\{algo}] shape=(\{x.rows}, \{x.cols})->(\{emb.rows}, \{emb.cols}) trust=\{rep.trustworthiness} cont=\{rep.continuity} knn_recall=\{rep.knn_recall}",
