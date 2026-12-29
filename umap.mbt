@@ -240,6 +240,30 @@ fn validate_umap_config(
 }
 
 ///|
+fn normalize_for_init(x : Matrix, metric : DistanceMetric) -> Matrix {
+  match metric {
+    Cosine => {
+      let out = x.data.copy()
+      for r = 0; r < x.rows; r = r + 1 {
+        let off = r * x.cols
+        let mut n2 = 0.0
+        for c = 0; c < x.cols; c = c + 1 {
+          n2 = n2 + out[off + c] * out[off + c]
+        }
+        if n2 > 1.0e-30 {
+          let inv = 1.0 / n2.sqrt()
+          for c = 0; c < x.cols; c = c + 1 {
+            out[off + c] = out[off + c] * inv
+          }
+        }
+      }
+      { rows: x.rows, cols: x.cols, data: out, }
+    }
+    _ => x
+  }
+}
+
+///|
 fn initialize_umap_embedding(
   x : Matrix,
   graph : SparseGraph,
@@ -247,12 +271,13 @@ fn initialize_umap_embedding(
 ) -> Matrix raise ManifoldError {
   let n = x.rows
   let dim = config.n_components
+  let x_init = normalize_for_init(x, config.metric)
   match config.init {
     Spectral =>
-      spectral_layout(graph, dim, fallback_data=Some(x), seed=config.seed)
+      spectral_layout(graph, dim, fallback_data=Some(x_init), seed=config.seed)
     Pca => {
-      let k = if dim <= x.cols { dim } else { x.cols }
-      let (proj, _) = pca_fit_transform(x, k)
+      let k = if dim <= x_init.cols { dim } else { x_init.cols }
+      let (proj, _) = pca_fit_transform(x_init, k)
       let mut max_abs = 0.0
       for v in proj.data {
         if v.abs() > max_abs {

@@ -12,6 +12,13 @@ fn print_usage() -> Unit {
     "  umap demo [--dataset swiss_roll|s_curve|blobs|circles|moons] [--n-samples N] [--out <emb.csv>] [--svg <plot.svg>] [--report <rep.json>]",
   )
   println("  umap benchmark")
+  println("  umap ab-params [--spread F] [--min-dist F]")
+  println(
+    "  umap cdist --in <a.npy|csv> --query <b.npy|csv> --out <d.npy|csv> [--metric NAME] [--minkowski-p P]",
+  )
+  println(
+    "  umap knn --in <x.npy|csv> --out <idx.csv> [--n-neighbors K] [--metric NAME] [--nndescent] [--seed U64]",
+  )
   println("Options:")
   println(
     "  --in PATH --out PATH --labels PATH --svg PATH --report PATH --query PATH --query-out PATH",
@@ -133,6 +140,7 @@ struct CliOpts {
   mut seed : UInt64
   mut has_header : Bool
   mut fortran_order : Bool
+  mut nndescent : Bool
   mut dataset : String
   mut n_samples : Int32
   mut title : String
@@ -164,6 +172,7 @@ fn default_cli_opts() -> CliOpts {
     seed: 42UL,
     has_header: false,
     fortran_order: false,
+    nndescent: false,
     dataset: "swiss_roll",
     n_samples: 120,
     title: "Manifold Embedding",
@@ -184,6 +193,9 @@ fn parse_cli_opts(args : Array[String], start : Int32) -> CliOpts raise {
       i += 1
     } else if flag == "--no-barnes-hut" {
       opts.barnes_hut = false
+      i += 1
+    } else if flag == "--nndescent" {
+      opts.nndescent = true
       i += 1
     } else {
       if i + 1 >= args.length() {
@@ -490,6 +502,63 @@ fn run_cli(args : Array[String]) -> Unit raise {
       Some(ds.labels),
       None,
       opts,
+    )
+    return
+  }
+  if cmd == "ab-params" {
+    let (a, b) = @umap.find_ab_params(opts.spread, opts.min_dist) catch {
+      e => fail(@umap.format_error(e))
+    }
+    println(
+      "{\"spread\": \{opts.spread}, \"min_dist\": \{opts.min_dist}, \"a\": \{a}, \"b\": \{b}}",
+    )
+    return
+  }
+  if cmd == "cdist" {
+    if opts.in_path.is_empty() ||
+      opts.query_path.is_empty() ||
+      opts.out_path.is_empty() {
+      fail("cdist requires --in, --query, and --out")
+    }
+    let a = load_matrix_auto(opts.in_path, opts.has_header)
+    let b = load_matrix_auto(opts.query_path, opts.has_header)
+    let dmat = @umap.cdist(a, b, metric) catch {
+      e => fail(@umap.format_error(e))
+    }
+    save_matrix_auto(opts.out_path, dmat, opts.fortran_order)
+    println("cdist shape=(\{dmat.rows}, \{dmat.cols}) metric=\{metric.name()}")
+    return
+  }
+  if cmd == "knn" {
+    if opts.in_path.is_empty() || opts.out_path.is_empty() {
+      fail("knn requires --in and --out")
+    }
+    let x = load_matrix_auto(opts.in_path, opts.has_header)
+    let res = if opts.nndescent {
+      @umap.knn_nndescent(
+        x,
+        opts.n_neighbors,
+        metric,
+        include_self=false,
+        seed=opts.seed,
+      ) catch {
+        e => fail(@umap.format_error(e))
+      }
+    } else {
+      @umap.knn_exact(x, opts.n_neighbors, metric, include_self=false) catch {
+        e => fail(@umap.format_error(e))
+      }
+    }
+    let idx_mat = @umap.Matrix::from_flat(
+      res.n_samples,
+      res.k,
+      res.indices.map(fn(v) { v.to_double() }),
+    ) catch {
+      e => fail(@umap.format_error(e))
+    }
+    save_matrix_auto(opts.out_path, idx_mat, opts.fortran_order)
+    println(
+      "knn shape=(\{res.n_samples}, \{res.k}) nndescent=\{opts.nndescent}",
     )
     return
   }

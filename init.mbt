@@ -77,12 +77,26 @@ pub fn jacobi_eigen_symmetric(
     return ([], { rows: 0, cols: 0, data: [], })
   }
   let a = mat.data.copy()
-  // Symmetrize defensively
+  // Symmetrize defensively and normalize by max magnitude for scale-invariant convergence
+  let mut max_entry = 0.0
   for i = 0; i < n; i = i + 1 {
+    let di = a[i * n + i].abs()
+    if di > max_entry {
+      max_entry = di
+    }
     for j = i + 1; j < n; j = j + 1 {
       let avg = 0.5 * (a[i * n + j] + a[j * n + i])
       a[i * n + j] = avg
       a[j * n + i] = avg
+      if avg.abs() > max_entry {
+        max_entry = avg.abs()
+      }
+    }
+  }
+  let scale = if max_entry > 1.0e-30 { max_entry } else { 1.0 }
+  if max_entry > 1.0e-30 {
+    for idx = 0; idx < a.length(); idx = idx + 1 {
+      a[idx] = a[idx] / scale
     }
   }
   let v = Array::make(n * n, 0.0)
@@ -140,7 +154,7 @@ pub fn jacobi_eigen_symmetric(
       break
     }
   }
-  let evals = Array::makei(n, fn(i) { a[i * n + i] })
+  let evals = Array::makei(n, fn(i) { a[i * n + i] * scale })
   sort_eigenpairs_desc(evals, { rows: n, cols: n, data: v, })
 }
 
