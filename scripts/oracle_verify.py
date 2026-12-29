@@ -399,6 +399,34 @@ def main() -> int:
             f"fort_shape={fort_loaded.shape}, svg_circles={circles_count}, trust_diff={abs(eval_rep['trustworthiness'] - t_sr_10):.2e}",
         )
 
+        # Case 25: 3D OctTree Barnes-Hut t-SNE + Interactive HTML Explorer telemetry
+        run_cli(
+            cli,
+            [
+                "tsne", "--in", str(tmp / "bl.npy"), "--labels", str(tmp / "bl_lbl.csv"),
+                "--out", str(tmp / "bl_tsne3.npy"), "--html", str(tmp / "bl_tsne3.html"),
+                "--report", str(tmp / "bl_tsne3.json"), "--n-components", "3",
+                "--n-neighbors", "10", "--perplexity", "15", "--epochs", "400",
+                "--barnes-hut", "true", "--theta", "0.5", "--seed", "42",
+                "--title", "3D Blobs t-SNE",
+            ],
+        )
+        emb3 = np.load(tmp / "bl_tsne3.npy")
+        t3, _ = py_trustworthiness_continuity(X_bl, emb3, n_neighbors=10)
+        s3 = py_silhouette(emb3, lbl_bl)
+        html_txt = (tmp / "bl_tsne3.html").read_text(encoding="utf-8")
+        rep3 = json.loads((tmp / "bl_tsne3.json").read_text(encoding="utf-8"))
+        check(
+            "Case 25: 3D OctTree Barnes-Hut t-SNE + HTML Explorer",
+            emb3.shape == (X_bl.shape[0], 3)
+            and t3 >= 0.90
+            and s3 >= 0.75
+            and "const IS3D=true;" in html_txt
+            and "3D Blobs t-SNE" in html_txt
+            and abs(rep3["trustworthiness"] - t3) < 1e-10,
+            f"shape={emb3.shape}, trust={t3:.4f}, sil={s3:.4f}, html_len={len(html_txt)}",
+        )
+
     print(f"\nALL {passed}/{total} PYTHON NUMPY/SCIPY ORACLE CASES PASSED!")
     return 0
 

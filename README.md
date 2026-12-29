@@ -1,8 +1,8 @@
 # moonbit-umap (`drvcc233/umap`)
 
-Pure-MoonBit **Manifold Learning & Nonlinear Dimensionality Reduction** library and standalone CLI (`cmd/main`), implementing **UMAP** (Uniform Manifold Approximation and Projection, referencing [lmcinnes/umap](https://github.com/lmcinnes/umap)), **2D Barnes-Hut $O(N \log N)$ & Exact t-SNE** (referencing [scikit-learn](https://github.com/scikit-learn/scikit-learn)), **NN-Descent with Random Projection Trees**, **Centered Jacobi PCA**, **Normalized Laplacian Spectral Layout**, **Manifold Evaluation Metrics**, **CSV / NumPy `.npy` 2D I/O**, and **Publication-Quality SVG Scatter Plotting**.
+Pure-MoonBit **Manifold Learning & Nonlinear Dimensionality Reduction** library and standalone CLI (`cmd/main`), implementing **UMAP** (Uniform Manifold Approximation and Projection, referencing [lmcinnes/umap](https://github.com/lmcinnes/umap)), **2D Quadtree & 3D Octree Barnes-Hut $O(N \log N)$ & Exact t-SNE** (referencing [scikit-learn](https://github.com/scikit-learn/scikit-learn)), **NN-Descent with Random Projection Trees**, **Centered Jacobi PCA**, **Normalized Laplacian Spectral Layout**, **Manifold Evaluation Metrics**, **CSV / NumPy `.npy` 2D I/O**, **Publication-Quality SVG Scatter Plotting**, and **Interactive HTML5 Canvas Explorer (`--html`)**.
 
-All core mathematical algorithms, sparse graph operations, spatial quadtrees, and file parsers are written in pure MoonBit with zero C/FFI runtime dependencies in the library package.
+All core mathematical algorithms, sparse graph operations, spatial quadtrees/octrees, HTML/SVG generators, and file parsers are written in pure MoonBit with zero C/FFI runtime dependencies in the library package.
 
 ---
 
@@ -38,13 +38,13 @@ Supported compilation targets (all verified under `--deny-warn`):
   - Scale-invariant cyclic Jacobi eigensolver (`jacobi_eigen_symmetric`), centered **Jacobi PCA** (`pca_fit`, `pca_transform`, `pca_fit_transform`) handling both `n >= d` (covariance) and `n < d` (dual Gram) shapes, and **Normalized Laplacian Spectral Layout** (`spectral_layout`) via block subspace iteration with Rayleigh-Ritz projection.
 - **UMAP (`umap_params.mbt`, `umap.mbt`)**:
   - Levenberg-Marquardt curve fitting `find_ab_params(spread, min_dist)` for `1 / (1 + a * x^(2b))`, `make_epochs_per_sample`, negative-sampling SGD (`umap_fit_transform`), out-of-sample projection (`umap_transform`), and label-blended supervised fitting (`umap_fit_supervised`).
-- **t-SNE & Barnes-Hut Quadtree (`quadtree.mbt`, `tsne.mbt`)**:
-  - Perplexity binary search (`tsne_joint_probabilities`), 2D arena-allocated **Barnes-Hut Quadtree** (`QuadTree::build`, `compute_repulsive_forces` with opening threshold `theta`), early exaggeration, adaptive Jacobs gains, momentum schedule, and exact Student-t fallback for general dimensions (`tsne_fit_transform`).
+- **t-SNE & Barnes-Hut Quadtree / Octree (`quadtree.mbt`, `octree.mbt`, `tsne.mbt`)**:
+  - Perplexity binary search (`tsne_joint_probabilities`), 2D **Barnes-Hut Quadtree** (`QuadTree::build`) and 3D **Barnes-Hut Octree** (`OctTree::build`) `O(N log N)` repulsive force approximations with opening threshold `theta`, early exaggeration, adaptive Jacobs gains, momentum schedule, and exact Student-t fallback (`tsne_fit_transform`).
 - **Evaluation Metrics (`eval.mbt`)**:
   - `trustworthiness`, `continuity`, `knn_recall`, `silhouette_score`, `evaluate_embedding`, and `report_to_json`.
-- **Benchmark Datasets & I/O (`datasets.mbt`, `io.mbt`)**:
+- **Benchmark Datasets, I/O & Interactive Explorer (`datasets.mbt`, `io.mbt`, `html.mbt`)**:
   - Deterministic `make_swiss_roll`, `make_s_curve`, `make_blobs`, `make_circles`, and `make_moons`.
-  - CSV (`parse_csv`, `parse_labels_csv`, `format_csv`), NumPy `.npy` v1.0/v2.0 2D C-order & Fortran-order (`parse_npy_2d`, `serialize_npy_2d` supporting `<f8`/`>f8`/`<f4`/`>f4`/`<i4`/`>i4`/`<i8`/`>i8`), and XML-valid SVG scatter plots (`export_embedding_svg`).
+  - CSV (`parse_csv`, `parse_labels_csv`, `format_csv`), NumPy `.npy` v1.0/v2.0 2D C-order & Fortran-order (`parse_npy_2d`, `serialize_npy_2d` supporting `<f8`/`>f8`/`<f4`/`>f4`/`<i4`/`>i4`/`<i8`/`>i8`), XML-valid SVG scatter plots (`export_embedding_svg`), and zero-dependency interactive HTML5 2D/3D Canvas explorer (`export_embedding_html` with pan/zoom, 3D orbit drag, tooltips, cluster legend filter, and embedded report badges).
 
 ---
 
@@ -92,8 +92,8 @@ moon run cmd/main -- benchmark
 # Fit UMAP on .npy or .csv, project unseen queries, and export SVG + JSON report
 moon run cmd/main -- umap --in data.npy --out emb.npy --labels labels.csv --svg plot.svg --report rep.json --query test.npy --query-out test_emb.npy --n-neighbors 15 --min-dist 0.1 --metric euclidean --seed 42
 
-# Fit 2D Barnes-Hut t-SNE (use --no-barnes-hut for exact O(N^2) gradient)
-moon run cmd/main -- tsne --in data.npy --out tsne.npy --perplexity 20 --theta 0.5 --epochs 800 --svg tsne.svg
+# Fit 2D/3D Barnes-Hut t-SNE (use --no-barnes-hut for exact O(N^2) gradient) and export interactive HTML
+moon run cmd/main -- tsne --in data.npy --out tsne.npy --n-components 3 --perplexity 20 --theta 0.5 --epochs 800 --html explorer.html --report rep.json
 
 # Fit centered Jacobi PCA
 moon run cmd/main -- pca --in data.npy --out pca.npy --n-components 2

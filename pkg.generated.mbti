@@ -20,6 +20,8 @@ pub fn continuity(Matrix, Matrix, n_neighbors? : Int32, metric? : DistanceMetric
 
 pub fn evaluate_embedding(Matrix, Matrix, algorithm? : String, n_neighbors? : Int32, metric? : DistanceMetric, labels? : Array[Int32]?, kl_divergence? : Double?) -> EmbeddingReport raise ManifoldError
 
+pub fn export_embedding_html(Matrix, labels? : Array[Int32]?, report? : EmbeddingReport?, title? : String) -> String raise ManifoldError
+
 pub fn export_embedding_svg(Matrix, labels? : Array[Int32]?, title? : String, width? : Int32, height? : Int32, point_radius? : Double) -> String raise ManifoldError
 
 pub fn find_ab_params(Double, Double) -> (Double, Double) raise ManifoldError
@@ -204,6 +206,35 @@ pub fn Matrix::to_rows(Self) -> Array[Array[Double]]
 pub fn Matrix::transpose(Self) -> Self
 pub fn Matrix::validate_finite(Self) -> Unit raise ManifoldError
 pub fn Matrix::zeros(Int32, Int32) -> Self raise ManifoldError
+
+#derive(Eq, @debug.Debug)
+pub(all) struct OctNode {
+  cx : Double
+  cy : Double
+  cz : Double
+  half_width : Double
+  mut mass : Double
+  mut com_x : Double
+  mut com_y : Double
+  mut com_z : Double
+  mut is_leaf : Bool
+  mut point_idx : Int32
+  mut c000 : Int32
+  mut c100 : Int32
+  mut c010 : Int32
+  mut c110 : Int32
+  mut c001 : Int32
+  mut c101 : Int32
+  mut c011 : Int32
+  mut c111 : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct OctTree {
+  nodes : Array[OctNode]
+}
+pub fn OctTree::build(Matrix) -> Self raise ManifoldError
+pub fn OctTree::compute_repulsive_forces(Self, Matrix, Double) -> (Array[Double], Double) raise ManifoldError
 
 #derive(Eq, @debug.Debug)
 pub(all) struct PcaModel {
