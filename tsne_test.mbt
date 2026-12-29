@@ -112,3 +112,63 @@ test "tsne: Barnes-Hut t-SNE separates 5D clusters with low KL divergence" {
   }
   assert_true(min_inter > 5.0)
 }
+
+///|
+test "tsne: OctTree 3D Barnes-Hut theta=0.0 matches exact repulsive forces and 3D t-SNE" {
+  let rng = @umap.Xoshiro256ss::from_seed(654UL)
+  let n = 36
+  let rows = Array::makei(n, fn(_) {
+    [rng.next_normal() * 4.0, rng.next_normal() * 4.0, rng.next_normal() * 4.0]
+  })
+  let emb = @umap.Matrix::from_rows(rows)
+  let tree = @umap.OctTree::build(emb)
+  let (rep_bh0, z_bh0) = tree.compute_repulsive_forces(emb, 0.0)
+  let rep_exact = Array::make(n * 3, 0.0)
+  let mut z_exact = 0.0
+  for i = 0; i < n; i = i + 1 {
+    for j = 0; j < n; j = j + 1 {
+      if i == j {
+        continue
+      }
+      let dx = emb.get(i, 0) - emb.get(j, 0)
+      let dy = emb.get(i, 1) - emb.get(j, 1)
+      let dz = emb.get(i, 2) - emb.get(j, 2)
+      let q = 1.0 / (1.0 + dx * dx + dy * dy + dz * dz)
+      z_exact = z_exact + q
+      rep_exact[i * 3] = rep_exact[i * 3] + q * q * dx
+      rep_exact[i * 3 + 1] = rep_exact[i * 3 + 1] + q * q * dy
+      rep_exact[i * 3 + 2] = rep_exact[i * 3 + 2] + q * q * dz
+    }
+  }
+  assert_true((z_bh0 - z_exact).abs() < 1.0e-10)
+  for k = 0; k < n * 3; k = k + 1 {
+    assert_true((rep_bh0[k] - rep_exact[k]).abs() < 1.0e-10)
+  }
+  let ds = @umap.make_blobs(
+    60,
+    n_features=6,
+    centers=3,
+    cluster_std=0.6,
+    seed=42UL,
+  )
+  let (e3, m3) = @umap.tsne_reduce(
+    ds.data,
+    n_components=3,
+    perplexity=10.0,
+    n_iter=350,
+    use_barnes_hut=true,
+    theta=0.5,
+    seed=42UL,
+  )
+  assert_eq(e3.rows, 60)
+  assert_eq(e3.cols, 3)
+  assert_true(m3.kl_divergence >= 0.0 && m3.kl_divergence < 0.7)
+  let rep = @umap.evaluate_embedding(
+    ds.data,
+    e3,
+    algorithm="tsne-3d",
+    n_neighbors=8,
+    labels=Some(ds.labels),
+  )
+  assert_true(rep.trustworthiness > 0.9)
+}

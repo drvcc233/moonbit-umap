@@ -377,8 +377,56 @@ fn tsne_barnes_hut_grad_and_kl(
 }
 
 ///|
-/// Fits t-SNE (using 2D Barnes-Hut `O(N log N)` Quadtree when `use_barnes_hut` is true
-/// and `n_components == 2`, or exact Student-t gradient otherwise).
+fn tsne_barnes_hut_3d_grad_and_kl(
+  p_graph : SparseGraph,
+  emb : Matrix,
+  theta : Double,
+  exaggeration : Double,
+  grad : Array[Double],
+) -> Double raise ManifoldError {
+  let n = emb.rows
+  let y = emb.data
+  let tree = OctTree::build(emb)
+  let (rep, z_sum) = tree.compute_repulsive_forces(emb, theta)
+  let z_safe = if z_sum > 1.0e-30 { z_sum } else { 1.0e-30 }
+  let attr = Array::make(n * 3, 0.0)
+  let mut kl = 0.0
+  for i = 0; i < n; i = i + 1 {
+    let px = y[i * 3]
+    let py = y[i * 3 + 1]
+    let pz = y[i * 3 + 2]
+    for p = p_graph.indptr[i]; p < p_graph.indptr[i + 1]; p = p + 1 {
+      let j = p_graph.indices[p]
+      if i == j {
+        continue
+      }
+      let pij = p_graph.data[p] * exaggeration
+      if pij <= 0.0 {
+        continue
+      }
+      let dx = px - y[j * 3]
+      let dy = py - y[j * 3 + 1]
+      let dz = pz - y[j * 3 + 2]
+      let q = 1.0 / (1.0 + dx * dx + dy * dy + dz * dz)
+      let qij = q / z_safe
+      if qij > 1.0e-30 {
+        kl = kl + pij * @math.ln(pij / qij)
+      }
+      let pq = pij * q
+      attr[i * 3] = attr[i * 3] + pq * dx
+      attr[i * 3 + 1] = attr[i * 3 + 1] + pq * dy
+      attr[i * 3 + 2] = attr[i * 3 + 2] + pq * dz
+    }
+  }
+  for idx = 0; idx < n * 3; idx = idx + 1 {
+    grad[idx] = 4.0 * (attr[idx] - rep[idx] / z_safe)
+  }
+  kl
+}
+
+///|
+/// Fits t-SNE (using 2D Quadtree / 3D Octree Barnes-Hut `O(N log N)` when
+/// `use_barnes_hut` is true and `n_components` is 2 or 3, or exact Student-t gradient otherwise).
 pub fn tsne_fit_transform(
   x : Matrix,
   config~ : TsneConfig = TsneConfig::default(),
@@ -416,7 +464,7 @@ pub fn tsne_fit_transform(
     }
   }
   let dim = config.n_components
-  let use_bh = config.use_barnes_hut && dim == 2 && n > 12
+  let use_bh = config.use_barnes_hut && (dim == 2 || dim == 3) && n > 12
   let p_graph = tsne_joint_probabilities(
     x,
     config.perplexity,
@@ -438,7 +486,11 @@ pub fn tsne_fit_transform(
     let exag = if in_exag { config.early_exaggeration } else { 1.0 }
     let momentum = if in_exag { 0.5 } else { 0.8 }
     kl = if use_bh {
-      tsne_barnes_hut_grad_and_kl(p_graph, emb, config.theta, exag, grad)
+      if dim == 2 {
+        tsne_barnes_hut_grad_and_kl(p_graph, emb, config.theta, exag, grad)
+      } else {
+        tsne_barnes_hut_3d_grad_and_kl(p_graph, emb, config.theta, exag, grad)
+      }
     } else {
       tsne_exact_repulsion_and_kl(p_graph, y, n, dim, exag, grad)
     }
@@ -459,7 +511,11 @@ pub fn tsne_fit_transform(
   }
   // Compute final unexaggerated KL divergence
   let final_kl = if use_bh {
-    tsne_barnes_hut_grad_and_kl(p_graph, emb, config.theta, 1.0, grad)
+    if dim == 2 {
+      tsne_barnes_hut_grad_and_kl(p_graph, emb, config.theta, 1.0, grad)
+    } else {
+      tsne_barnes_hut_3d_grad_and_kl(p_graph, emb, config.theta, 1.0, grad)
+    }
   } else {
     tsne_exact_repulsion_and_kl(p_graph, y, n, dim, 1.0, grad)
   }
