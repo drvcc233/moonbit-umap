@@ -44,11 +44,12 @@ def find_cli_binary() -> list[str]:
         cwd=REPO_ROOT,
         check=True,
     )
-    exe_name = "main.exe" if platform.system() == "Windows" else "main"
-    candidate = REPO_ROOT / "_build" / "native" / "release" / "build" / "cmd" / "main" / exe_name
-    if candidate.exists():
-        return [str(candidate)]
-    raise FileNotFoundError(f"Built CLI binary not found at {candidate}")
+    for cfg in ("release", "debug"):
+        for exe_name in ("main.exe", "main"):
+            candidate = REPO_ROOT / "_build" / "native" / cfg / "build" / "cmd" / "main" / exe_name
+            if candidate.exists():
+                return [str(candidate)]
+    raise FileNotFoundError("Built CLI binary not found under _build/native/{release,debug}/build/cmd/main/")
 
 
 def run_cli(cli: list[str], args: list[str]) -> str:
