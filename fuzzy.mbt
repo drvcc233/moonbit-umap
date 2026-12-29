@@ -12,6 +12,7 @@ pub fn smooth_knn_dist(
   local_connectivity~ : Double = 1.0,
   bandwidth~ : Double = 1.0,
   n_iter~ : Int32 = 64,
+  skip_self~ : Bool = true,
 ) -> (Array[Double], Array[Double]) raise ManifoldError {
   if knn.n_samples <= 0 || knn.k < 2 {
     raise ManifoldError::InvalidParameter(
@@ -70,9 +71,10 @@ pub fn smooth_knn_dist(
     let mut hi = 0.0
     let mut has_hi = false
     let mut mid = 1.0
+    let start_j = if skip_self { 1 } else { 0 }
     for _it = 0; _it < n_iter; _it = _it + 1 {
       let mut psum = 0.0
-      for j = 1; j < k; j = j + 1 {
+      for j = start_j; j < k; j = j + 1 {
         let diff = knn.distances[base + j] - rho
         if diff > 0.0 {
           psum = psum + @math.exp(-diff / mid)

@@ -350,3 +350,151 @@ pub fn umap_fit_transform(
   )
   fit_umap_from_graph(x, graph, sigmas, rhos, config)
 }
+
+///|
+/// Fits supervised (or semi-supervised when `labels[i] == unknown_label`) UMAP
+/// by intersecting the feature fuzzy simplicial set with categorical label structure.
+pub fn umap_fit_supervised(
+  x : Matrix,
+  labels : Array[Int32],
+  config~ : UmapConfig = UmapConfig::default(),
+  target_weight~ : Double = 0.5,
+  unknown_label~ : Int32 = -1,
+) -> (Matrix, UmapModel) raise ManifoldError {
+  validate_umap_config(x, config)
+  if labels.length() != x.rows {
+    raise ManifoldError::InvalidShape(
+      "labels length \{labels.length()} != x.rows \{x.rows}",
+    )
+  }
+  let knn = compute_knn(
+    x,
+    config.n_neighbors,
+    config.metric,
+    include_self=true,
+    seed=config.seed,
+    exact_threshold=config.exact_knn_threshold,
+  )
+  let (base_graph, sigmas, rhos) = fuzzy_simplicial_set(
+    knn,
+    local_connectivity=config.local_connectivity,
+    set_op_mix_ratio=config.set_op_mix_ratio,
+  )
+  let sup_graph = categorical_simplicial_set_intersection(
+    base_graph,
+    labels,
+    target_weight~,
+    unknown_label~,
+  )
+  fit_umap_from_graph(x, sup_graph, sigmas, rhos, config)
+}
+
+///|
+/// Projects unseen query points `queries` into the trained low-dimensional space
+/// of `model` without modifying the training embedding.
+pub fn umap_transform(
+  model : UmapModel,
+  queries : Matrix,
+) -> Matrix raise ManifoldError {
+  queries.validate_finite()
+  if queries.cols != model.train_data.cols {
+    raise ManifoldError::InvalidShape(
+      "Expected \{model.train_data.cols} features for umap_transform, got \{queries.cols}",
+    )
+  }
+  let dim = model.config.n_components
+  if queries.rows == 0 {
+    return { rows: 0, cols: dim, data: [], }
+  }
+  let k_q = if model.config.n_neighbors <= model.train_data.rows {
+    model.config.n_neighbors
+  } else {
+    model.train_data.rows
+  }
+  if k_q < 2 {
+    raise ManifoldError::InvalidShape(
+      "umap_transform requires at least 2 training samples",
+    )
+  }
+  let q_knn = knn_exact_query(
+    model.train_data,
+    queries,
+    k_q,
+    model.config.metric,
+  )
+  let (q_sigmas, q_rhos) = smooth_knn_dist(
+    q_knn,
+    local_connectivity=model.config.local_connectivity,
+    skip_self=false,
+  )
+  let n_q = queries.rows
+  let n_t = model.train_data.rows
+  let heads : Array[Int32] = []
+  let tails : Array[Int32] = []
+  let weights : Array[Double] = []
+  let init_data = Array::make(n_q * dim, 0.0)
+  for q = 0; q < n_q; q = q + 1 {
+    let base = q * k_q
+    let sigma = q_sigmas[q]
+    let rho = q_rhos[q]
+    let mut w_sum = 0.0
+    for j = 0; j < k_q; j = j + 1 {
+      let t_idx = q_knn.indices[base + j]
+      let d = q_knn.distances[base + j]
+      let w = if d - rho <= 0.0 || sigma <= 0.0 {
+        1.0
+      } else {
+        @math.exp(-(d - rho) / sigma)
+      }
+      if w > 0.0 {
+        heads.push(q)
+        tails.push(t_idx)
+        weights.push(w)
+        w_sum = w_sum + w
+        let emb_off = t_idx * dim
+        let q_off = q * dim
+        for c = 0; c < dim; c = c + 1 {
+          init_data[q_off + c] = init_data[q_off + c] +
+            w * model.embedding.data[emb_off + c]
+        }
+      }
+    }
+    let q_off = q * dim
+    if w_sum > 1.0e-12 {
+      for c = 0; c < dim; c = c + 1 {
+        init_data[q_off + c] = init_data[q_off + c] / w_sum
+      }
+    } else {
+      let nearest = q_knn.indices[base]
+      for c = 0; c < dim; c = c + 1 {
+        init_data[q_off + c] = model.embedding.data[nearest * dim + c]
+      }
+    }
+  }
+  let q_emb : Matrix = { rows: n_q, cols: dim, data: init_data, }
+  let fit_epochs = if model.config.n_epochs > 0 {
+    model.config.n_epochs
+  } else if n_t <= 10000 {
+    500
+  } else {
+    200
+  }
+  let tr_epochs = if fit_epochs / 3 > 30 { fit_epochs / 3 } else { 30 }
+  optimize_layout_euclidean(
+    q_emb,
+    model.embedding,
+    heads,
+    tails,
+    weights,
+    tr_epochs,
+    n_t,
+    model.a,
+    model.b,
+    model.config.repulsion_strength,
+    model.config.learning_rate * 0.5,
+    model.config.negative_sample_rate,
+    false,
+    model.config.seed + 99UL,
+  )
+  q_emb
+}
